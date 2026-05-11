@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ Kvíz – Turnajový pavouk</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body {
+    background: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+.match-card {
+    transition: 0.2s;
+}
+.match-card:hover {
+    transform: scale(1.01);
+}
+</style>
+</head>
+<body class="min-h-screen p-6">
+
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white rounded-3xl shadow-xl p-8 mb-6">
+        <h1 class="text-4xl font-black mb-2">🏆 AZ Kvíz – Turnajový pavouk</h1>
+        <p class="text-slate-600 text-lg">
+            Interaktivní systém pro školní turnaj.
+        </p>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-lg p-6 mb-6">
+        <div class="flex flex-col lg:flex-row gap-4 lg:items-end">
+
+            <div class="flex-1">
+                <label class="block text-sm font-bold mb-2 uppercase tracking-wide text-slate-600">
+                    Počet žáků
+                </label>
+                <input
+                    id="playerCount"
+                    type="number"
+                    min="2"
+                    max="64"
+                    value="16"
+                    class="w-full border-2 border-slate-300 rounded-2xl p-4 text-2xl font-bold"
+                />
+            </div>
+
+            <button
+                onclick="generateBracket()"
+                class="bg-slate-900 hover:bg-black text-white rounded-2xl px-8 py-4 font-bold text-lg shadow-lg"
+            >
+                🎲 Náhodně rozlosovat
+            </button>
+
+            <button
+                onclick="resetBracket()"
+                class="bg-red-100 hover:bg-red-200 text-red-700 rounded-2xl px-6 py-4 font-bold"
+            >
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <div id="bracket"></div>
+</div>
+
+<script>
+let matches = [];
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function generateBracket() {
+    const count = parseInt(document.getElementById('playerCount').value);
+
+    if (count < 2) {
+        alert("Musí být alespoň 2 hráči.");
+        return;
+    }
+
+    let players = [];
+
+    for (let i = 1; i <= count; i++) {
+        players.push("Žák " + i);
+    }
+
+    players = shuffle(players);
+
+    matches = [];
+
+    for (let i = 0; i < players.length; i += 2) {
+        matches.push({
+            id: i / 2 + 1,
+            player1: players[i] || "VOLNO",
+            player2: players[i + 1] || "VOLNO",
+            winner: ""
+        });
+    }
+
+    renderBracket();
+}
+
+function setWinner(matchId, winner) {
+    matches = matches.map(match => {
+        if (match.id === matchId) {
+            match.winner = winner;
+        }
+        return match;
+    });
+
+    renderBracket();
+}
+
+function renderBracket() {
+    const bracket = document.getElementById('bracket');
+
+    bracket.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h2 class="text-3xl font-black mb-6">1. kolo</h2>
+
+            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+                ${matches.map(match => `
+                    <div class="match-card border-2 border-slate-200 rounded-3xl p-5 bg-slate-50">
+                        <div class="text-sm font-bold uppercase tracking-wide text-slate-500 mb-4">
+                            Zápas ${match.id}
+                        </div>
+
+                        <div class="space-y-3">
+
+                            <button
+                                onclick="setWinner(${match.id}, '${match.player1}')"
+                                class="w-full text-left p-4 rounded-2xl border-2 font-bold transition-all
+                                ${match.winner === match.player1
+                                    ? 'bg-green-200 border-green-500'
+                                    : 'bg-white border-slate-300 hover:border-slate-500'}"
+                            >
+                                ${match.player1}
+                            </button>
+
+                            <button
+                                onclick="setWinner(${match.id}, '${match.player2}')"
+                                class="w-full text-left p-4 rounded-2xl border-2 font-bold transition-all
+                                ${match.winner === match.player2
+                                    ? 'bg-green-200 border-green-500'
+                                    : 'bg-white border-slate-300 hover:border-slate-500'}"
+                            >
+                                ${match.player2}
+                            </button>
+
+                        </div>
+
+                        ${match.winner ? `
+                            <div class="mt-4 bg-green-100 border border-green-400 rounded-2xl p-3 font-bold text-green-800 text-center">
+                                Vítěz: ${match.winner}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function resetBracket() {
+    document.getElementById('bracket').innerHTML = '';
+    matches = [];
+}
+</script>
+
+</body>
+</html>
